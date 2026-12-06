@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Class Fees</title>
+<!-- live database version; ticks migrated from the previous page version -->
+<style id="base-css">
+:root{--bg:#f6f5f1;--card:#fff;--text:#1d2420;--muted:#6a736d;--line:#e3e1d9;--accent:#1f7a4d;--accent-bg:#e4f3ea;--warn:#b4531a;--warn-bg:#fbeee3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141816;--card:#1d2320;--text:#ecefec;--muted:#9aa49d;--line:#2d3531;--accent:#5fcf93;--accent-bg:#1c3a2b;--warn:#f0a06a;--warn-bg:#3a2a1d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141816;--card:#1d2320;--text:#ecefec;--muted:#9aa49d;--line:#2d3531;--accent:#5fcf93;--accent-bg:#1c3a2b;--warn:#f0a06a;--warn-bg:#3a2a1d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{touch-action:manipulation;margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.month{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:12px}
+.month button{border:0;background:transparent;color:var(--text);font-size:20px;width:44px;height:44px;border-radius:10px;cursor:pointer}
+.month strong{font-size:17px}
+.summary{display:flex;gap:10px;margin-bottom:14px}
+.summary div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.summary small{display:block;color:var(--muted);font-size:12px}
+.summary b{font-size:18px}
+.card{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.card.paid{background:var(--accent-bg);border-color:var(--accent)}
+.box{flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent;width:42px;height:42px;border:2px solid var(--muted);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;color:transparent;font-weight:700;user-select:none}
+.card.paid .box{background:var(--accent);border-color:var(--accent);color:#fff}
+.card.ro .box{cursor:default}
+.info{flex:1;min-width:0}
+.info b{font-size:17px;display:block}
+.info span{color:var(--muted);font-size:14px}
+.amt{font-weight:600;white-space:nowrap}
+.tag{font-size:12px;margin-top:4px;display:block}
+.card.paid .tag{color:var(--accent)}
+.card:not(.paid) .tag{color:var(--warn)}
+.note{margin-top:14px;font-size:13px;color:var(--muted)}
+.msg{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+.nc{color:var(--muted);font-size:14px;margin-top:14px}
+.loc{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.pub{background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin-bottom:12px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;margin-top:14px}
+.btn.alt{background:transparent;color:var(--text);border:1px solid var(--line);margin-top:8px}
+.confirm{background:var(--warn-bg);border:1px solid var(--warn);border-radius:12px;padding:12px;margin-top:14px;font-size:14px}
+.confirm .btn{margin-top:10px}
+.pw{width:100%;margin-top:10px;padding:12px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.wait{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 16px;text-align:center;color:var(--muted);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <h1>My Class Fees</h1>
+  <p class="sub">Tap the box to tick a class when its fee is paid.</p>
+  <div id="app"></div>
+</main>
+<script>
+(function(){
+  var CLASSES=[
+    {id:"science",name:"Science",when:"Tuesday · 5:00–7:00 pm",fee:1800},
+    {id:"maths",name:"Maths",when:"Wednesday · 4:00–7:00",fee:2000},
+    {id:"history",name:"History",when:"Saturday · 9:00–11:00",fee:1500},
+    {id:"sinhala",name:"Sinhala",when:"Saturday · 11:30–1:30",fee:1500},
+    {id:"englit",name:"English Lit",when:"Saturday · 4:00–7:30",fee:2000},
+    {id:"commerce",name:"Commerce",when:"Saturday · 7:30–9:30",fee:1800}
+  ];
+  var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var LOC_MATHS="තිලකරත්නාරාමය, බොරුල්ල · Call 071 736 9369",LOC_OTHER="නැණසර, බොරුල්ල · Call 070 283 2842";
+
+  var server={},pend={},chains={},loaded=false,timedOut=false,readOnly=false,mode="wait",msg="",col=null,lockCol=null,locks={},fl=false,ll=false,confirming=false,pwv="";
+  var d=new Date(),ym=d.getFullYear()*12+d.getMonth();
+  try{var sv=parseInt(sessionStorage.getItem("ym"),10);if(sv>0)ym=sv;}catch(e){}
+  var app=document.getElementById("app");
+
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+  function fmt(n){return "Rs. "+n.toLocaleString("en-US");}
+  function ck(id){var y=Math.floor(ym/12),m=ym%12;return y+"-"+(m+1)+"_"+id;}
+  function monthKey(){return Math.floor(ym/12)+"-"+(ym%12+1);}
+  function isPaid(id){var k=ck(id);return (k in pend)?pend[k]:!!server[k];}
+
+  function render(){
+    var y=Math.floor(ym/12),m=ym%12;
+    app.textContent="";
+    if(msg)app.appendChild(el("div","msg",msg));
+    if(mode==="none"){
+      app.appendChild(el("div","wait","Please sign in to Claude, then open this link again to see the ticks."));
+      return;
+    }
+    var mo=el("div","month");
+    var prev=el("button","","‹");prev.setAttribute("aria-label","Previous month");
+    var next=el("button","","›");next.setAttribute("aria-label","Next month");
+    prev.onclick=function(){ym--;try{sessionStorage.setItem("ym",ym);}catch(e){}render();};
+    next.onclick=function(){ym++;try{sessionStorage.setItem("ym",ym);}catch(e){}render();};
+    mo.appendChild(prev);mo.appendChild(el("strong","",MN[m]+" "+y));mo.appendChild(next);
+    app.appendChild(mo);
+    if(!loaded){
+      app.appendChild(el("div","wait",timedOut?"Still trying to reach your saved ticks…":"Loading your ticks…"));
+      return;
+    }
+    var mk=monthKey(),locked=!!locks[mk],ro=readOnly||locked;
+    var paidSum=0,dueSum=0;
+    CLASSES.forEach(function(c){if(isPaid(c.id))paidSum+=c.fee;else dueSum+=c.fee;});
+    var sm=el("div","summary");
+    var a=el("div");a.appendChild(el("small","","Paid"));a.appendChild(el("b","",fmt(paidSum)));
+    var b=el("div");b.appendChild(el("small","","Still to pay"));b.appendChild(el("b","",fmt(dueSum)));
+    sm.appendChild(a);sm.appendChild(b);app.appendChild(sm);
+    if(locked)app.appendChild(el("div","pub","🔒 Published. This month can no longer be edited."));
+    CLASSES.forEach(function(c){
+      var paid=isPaid(c.id);
+      var card=el("div","card"+(paid?" paid":"")+(ro?" ro":""));
+      var box=el("div","box","✓");
+      box.setAttribute("role","checkbox");box.setAttribute("aria-checked",paid?"true":"false");
+      box.setAttribute("aria-label",c.name+" fee paid");
+      if(!ro){
+        box.tabIndex=0;
+        box.onclick=function(){toggle(c.id,ck(c.id));};
+        box.onkeydown=function(ev){if(ev.key===" "||ev.key==="Enter"){ev.preventDefault();toggle(c.id,ck(c.id));}};
+      }
+      card.appendChild(box);
+      var info=el("div","info");
+      info.appendChild(el("b","",c.name));
+      info.appendChild(el("span","",c.when));
+      info.appendChild(el("span","loc",c.id==="maths"?LOC_MATHS:LOC_OTHER));
+      info.appendChild(el("span","tag",paid?"Paid":"Not paid yet"));
+      card.appendChild(info);
+      card.appendChild(el("div","amt",fmt(c.fee)));
+      app.appendChild(card);
+    });
+    app.appendChild(el("div","nc","No classes on Monday, Thursday, Friday or Sunday."));
+    if(!readOnly&&!locked){
+      if(!confirming){
+        var lb=el("button","btn","Publish "+MN[m]+" and lock it");
+        lb.onclick=function(){confirming=true;render();};
+        app.appendChild(lb);
+      }else{
+        var cf=el("div","confirm","Are you sure? After you publish "+MN[m]+" "+y+", its ticks can’t be changed again. Enter the password to continue.");
+        var pw=document.createElement("input");
+        pw.type="password";pw.className="pw";pw.value=pwv;pw.oninput=function(){pwv=pw.value;};pw.placeholder="Password";pw.setAttribute("inputmode","numeric");pw.setAttribute("autocomplete","off");
+        var yes=el("button","btn","Publish and lock");
+        yes.onclick=function(){
+          if(pw.value==="2012"){msg="";pwv="";lockMonth(mk);}
+          else{msg="Wrong password. Please try again.";pwv="";render();}
+        };
+        pw.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();yes.onclick();}};
+        var no=el("button","btn alt","Cancel");
+        no.onclick=function(){confirming=false;msg="";pwv="";render();};
+        cf.appendChild(pw);cf.appendChild(yes);cf.appendChild(no);app.appendChild(cf);
+      }
+    }
+    if(readOnly)app.appendChild(el("div","note","You’re viewing this page. Only the owner can change the ticks."));
+  }
+
+  function toggle(id,k){
+    if(readOnly||!loaded||locks[monthKey()])return;
+    var val=!isPaid(id);
+    msg="";
+    pend[k]=val;
+    render();
+    write(k,val);
+  }
+
+  function write(k,val){
+    if(mode==="local"){
+      if(val)server[k]=true;else delete server[k];
+      delete pend[k];
+      try{localStorage.setItem("classFees",JSON.stringify(server));}
+      catch(e){msg="Couldn’t save on this browser.";}
+      render();
+      return;
+    }
+    var prevChain=chains[k]||Promise.resolve();
+    chains[k]=prevChain.then(function(){
+      if(locks[k.split("_")[0]])throw {code:"locked"};
+      return col.doc(k).set({paid:val});
+    }).then(function(){
+      if(pend[k]===val)delete pend[k];
+      render();
+    },function(e){
+      delete pend[k];
+      if(e&&e.code==="locked")msg="That month is published and locked.";
+      else if(e&&(e.code==="not_granted"||e.code==="revoked")){readOnly=true;msg="Only the owner can save changes.";}
+      else msg="Couldn’t save that tick. Please try again.";
+      render();
+    });
+  }
+
+  function lockMonth(mk){
+    confirming=false;
+    if(mode==="local"){
+      locks[mk]=true;
+      try{localStorage.setItem("classFeesLocks",JSON.stringify(locks));}catch(e){msg="Couldn’t save on this browser.";}
+      render();return;
+    }
+    lockCol.doc(mk).set({locked:true}).then(function(){locks[mk]=true;render();},function(e){
+      if(e&&(e.code==="not_granted"||e.code==="revoked")){readOnly=true;msg="Only the owner can publish.";}
+      else msg="Couldn’t publish. Please try again.";
+      render();
+    });
+  }
+
+  render();
+
+  if(window.claude&&claude.use){
+    claude.use("db").then(function(db){
+      if(!db){mode="none";render();return;}
+      mode="db";
+      col=db.collection("fees");
+      var t=setTimeout(function(){if(!loaded){timedOut=true;render();}},10000);
+      col.onSnapshot(function(snap){
+        var s={};
+        snap.docs.forEach(function(x){var v=x.data();if(v&&v.paid===true)s[x.id]=true;});
+        var same=loaded&&JSON.stringify(Object.keys(s).sort())===JSON.stringify(Object.keys(server).sort());server=s;fl=true;loaded=fl&&ll;if(loaded){timedOut=false;clearTimeout(t);}if(!same)render();
+      },function(){
+        clearTimeout(t);msg="Couldn’t load the ticks. Please close and open this page again.";render();
+      });
+      lockCol=db.collection("locks");
+      lockCol.onSnapshot(function(snap){
+        var l={};
+        snap.docs.forEach(function(x){var v=x.data();if(v&&v.locked===true)l[x.id]=true;});
+        var same=loaded&&JSON.stringify(Object.keys(l).sort())===JSON.stringify(Object.keys(locks).sort());locks=l;ll=true;loaded=fl&&ll;if(loaded){timedOut=false;clearTimeout(t);}if(!same)render();
+      },function(){
+        clearTimeout(t);msg="Couldn’t load the ticks. Please close and open this page again.";render();
+      });
+      claude.use("user").then(function(u){
+        if(!u||!u.canEdit)return;
+        return Promise.resolve(u.canEdit()).then(function(ok){if(ok===false){readOnly=true;render();}});
+      }).catch(function(){});
+    }).catch(function(){mode="none";render();});
+  }else{
+    mode="local";
+    try{var ls=JSON.parse(localStorage.getItem("classFees"));if(ls&&typeof ls==="object")server=ls;}catch(e){}
+    try{var ll2=JSON.parse(localStorage.getItem("classFeesLocks"));if(ll2&&typeof ll2==="object")locks=ll2;}catch(e){}
+    fl=true;ll=true;loaded=true;render();
+  }
+})();
+</script>
+</body>
+</html>
